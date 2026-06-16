@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPF CENTRE | TASHKENT</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        [x-cloak] { display: none !important; }
+        body { font-family: 'Unbounded', sans-serif; background-color: #000; color: #fff; overflow-x: hidden; }
+        
+        .main-background { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%; 
+            z-index: -1; 
+            background-color: #000;
+            transition: background 0.8s ease-in-out;
+        }
+
+        .main-background.scrolled::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.92)), 
+                url('Логотип белый 1.png'), 
+                url('2 заднего фона.jpg'); 
+            background-size: cover, 250px auto, cover; 
+            background-position: center, center, center; 
+            background-repeat: no-repeat;
+        }
+
+        .glow-border { border: 1px solid rgba(34, 197, 94, 0.2); transition: all 0.5s ease; }
+        .glow-border:hover { border-color: #22c55e; box-shadow: 0 0 30px rgba(34, 197, 94, 0.2); }
+        .service-card { position: relative; height: 450px; border-radius: 40px; overflow: hidden; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
+        .service-card img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s ease; }
+        .service-card:hover img { transform: scale(1.1); }
+        .service-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.9) 5%, rgba(0,0,0,0.4) 40%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 40px; }
+        .gallery-item { border-radius: 30px; overflow: hidden; height: 320px; border: 1px solid rgba(255,255,255,0.05); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; cursor: zoom-in; }
+        .lang-btn.active { color: #22c55e; font-weight: 900; }
+        .car-highlight { position: absolute; inset: 0; z-index: 20; pointer-events: none; transition: all 0.6s; mix-blend-mode: screen; filter: brightness(1.5) saturate(2) drop-shadow(0 0 15px #22c55e); opacity: 0; }
+        .car-highlight.active { opacity: 0.9; }
+
+        .booking-container {
+            position: relative;
+            background-color: rgba(0, 0, 0, 0.8);
+            background-image: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('аватарка.png');
+            background-size: contain;
+            background-position: center;
+            background-repeat: no-repeat;
+            backdrop-blur: 20px;
+        }
+        
+        select option { background: #111; color: #fff; }
+    </style>
+</head>
+<body x-data="{ 
+    lang: 'ru',
+    package: 1,
+    selectedService: '',
+    modalImage: null,
+    isScrolled: false,
+    content: {
+        ru: {
+            addr: 'г. Ташкент, Яшнабадский р-н, ул. Махтумкули 79',
+            hero_t: 'PPF CENTRE TASHKENT', hero_s: 'Профессиональная защита кузова с 2016 года',
+            shield_h: 'ВЫБЕРИТЕ СВОЮ ЗАЩИТУ', why_h: 'ПОЧЕМУ МЫ', services_h: 'НАШИ УСЛУГИ', gallery_h: 'ГАЛЕРЕЯ', works_h: 'НАШИ РАБОТЫ', book: 'ЗАПИСЬ', ok: 'ОТПРАВИТЬ',
+            s1: 'ОКЛЕЙКА PPF', s3: 'ТОНИРОВКА', s4: 'ЗАЩИТА САЛОНА', s5: 'ЗАЩИТА ЛОБОВОГО СТЕКЛА',
+            p1: 'ПОЛНАЯ ЗАЩИТА', p3: 'ЗОНА РИСКА',
+            risk_desc: 'Зона риска это — капот, бампер, фары, передние крылья, передние стойки, крыша 20см, боковые зеркала, глянцевые стойки.',
+            f1: 'МАРКА / МОДЕЛЬ', f2: 'ГОД ВЫПУСКА', f3: 'ВЫБЕРИТЕ УСЛУГУ', f4: 'ТЕЛЕФОН',
+            w1: 'ОПЫТ 8+ ЛЕТ', d1: 'Работаем с 2016 года, знаем все тонкости защиты.',
+            w2: 'PREMIUM МАТЕРИАЛЫ', d2: 'Используем только проверенные бренды пленок.',
+            w3: 'ГАРАНТИЯ КАЧЕСТВА', d3: 'Даем гарантию на все виды работ.',
+            bmw_text: 'Автомобиль прибыл к нам прямиком из автосалона на полную защиту кузова полиуретановой плёнкой.',
+            g63_text: 'Заводской матовый окрас полностью защищён матовой полиуретановой плёнкой и тонировкой LLumar IRX.',
+            more: 'ХОЧУ ТАК ЖЕ', find_us: 'КАК НАС НАЙТИ'
+        },
+        uz: {
+            addr: 'Toshkent sh., Yashnobod tumani, Maxtumquli ko\'chasi 79',
+            hero_t: 'PPF CENTRE TASHKENT', hero_s: '2016-yildan beri professional himoya',
+            shield_h: 'HIMOYA TURINI TANLANG', why_h: 'NEGA BIZ', services_h: 'XIZMATLARIMIZ', gallery_h: 'GALEREYA', works_h: 'ISHlarimiz', book: 'RO\'YXATDAN O\'TISH', ok: 'YUBORISH',
+            s1: 'PPF QOPLASH', s3: 'TONIROVKA', s4: 'SALON HIMOYASI', s5: 'OLD OYNA HIMOYASI',
+            p1: 'TO\'LIQ HIMOYALASH', p3: 'XAVF ZONASI',
+            risk_desc: 'Xavf zonasi — kapot, bamper, faralar, old qanotlar va boshqalar.',
+            f1: 'MARKA / MODEL', f2: 'YILI', f3: 'XIZMATNI TANLANG', f4: 'TELEFON',
+            w1: '8+ YILLIK TAJRIBA', d1: '2016-yildan beri ishlaymiz, barcha sirlarni bilamiz.',
+            w2: 'PREMIUM MATERIALLAR', d2: 'Faqat sinalgan plyonka brendlari.',
+            w3: 'SIFAT KAFOLATI', d3: 'Barcha ishlarga kafolat beramiz.',
+            more: 'SHUNDAY XOHLAYMAN', find_us: 'BIZNI TOPISH'
+        },
+        en: {
+            addr: '79 Makhtumkuli str, Tashkent',
+            hero_t: 'PPF CENTRE TASHKENT', hero_s: 'Professional body protection since 2016',
+            shield_h: 'CHOOSE YOUR PROTECTION', why_h: 'WHY CHOOSE US', services_h: 'SERVICES', gallery_h: 'GALLERY', works_h: 'OUR WORKS', book: 'BOOKING', ok: 'SEND',
+            s1: 'PPF WRAPPING', s3: 'TINTING', s4: 'INTERIOR PROTECTION', s5: 'WINDSHIELD PROTECTION',
+            p1: 'FULL PROTECTION', p3: 'RISK ZONE',
+            risk_desc: 'Risk zone includes: hood, bumper, headlights, and mirrors.',
+            f1: 'MAKE / MODEL', f2: 'YEAR', f3: 'SELECT SERVICE', f4: 'PHONE',
+            w1: '8+ YEARS EXPERIENCE', d1: 'Working since 2016, we know all the details.',
+            w2: 'PREMIUM MATERIALS', d2: 'We use only trusted world brands.',
+            w3: 'QUALITY GUARANTEE', d3: 'Warranty for all types of work.',
+            more: 'I WANT THIS', find_us: 'FIND US'
+        }
+    },
+    selectService(name) { this.selectedService = name; document.getElementById('booking').scrollIntoView({ behavior: 'smooth' }); }
+}" @scroll.window="isScrolled = window.pageYOffset > window.innerHeight * 0.4" x-init="AOS.init({duration: 1000})">
+
+    <div class="main-background" :class="isScrolled ? 'scrolled' : ''"></div>
+
+    <!-- Image Modal -->
+    <div x-show="modalImage" class="fixed inset-0 z-[200] bg-black/95 flex items-center justify-center p-4" x-cloak @click="modalImage = null">
+        <img :src="modalImage" class="max-w-full max-h-[90vh] rounded-lg shadow-2xl">
+    </div>
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-[100] p-4 md:p-6 flex justify-between items-center backdrop-blur-md border-b border-white/5">
+        <div class="flex gap-4 text-[10px] font-bold uppercase tracking-widest">
+            <button @click="lang = 'ru'" :class="lang === 'ru' ? 'active' : ''" class="lang-btn">RU</button>
+            <button @click="lang = 'uz'" :class="lang === 'uz' ? 'active' : ''" class="lang-btn">UZ</button>
+            <button @click="lang = 'en'" :class="lang === 'en' ? 'active' : ''" class="lang-btn">EN</button>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="flex gap-4 text-white/60">
+                <a href="https://instagram.com/ppfcentre.uz" target="_blank" class="hover:text-green-500 transition"><i class="fa-brands fa-instagram text-lg"></i></a>
+                <a href="https://t.me/+998903563559" target="_blank" class="hover:text-green-500 transition"><i class="fa-brands fa-telegram text-lg"></i></a>
+            </div>
+            <a href="tel:+998903563559" class="text-[10px] font-bold border border-white/20 px-4 py-2 rounded-full hover:border-green-500 transition">
+                <i class="fa-solid fa-phone mr-2 text-green-500"></i>+998 90 356 35 59
+            </a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative h-screen flex items-center justify-center text-center">
+        <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover opacity-30">
+            <source src="6872081-uhd_3840_2160_25fps.mp4" type="video/mp4">
+        </video>
+        <div class="relative z-10 p-4" data-aos="zoom-in">
+            <h1 class="text-4xl md:text-7xl font-black mb-4 italic" x-text="content[lang].hero_t"></h1>
+            <p class="text-green-500 font-bold tracking-[0.4em] uppercase text-[10px]" x-text="content[lang].hero_s"></p>
+        </div>
+    </section>
+
+    <!-- Why Us -->
+    <section class="py-32 px-6">
+        <div class="max-w-7xl mx-auto text-center">
+            <h2 class="text-4xl font-black mb-20 italic uppercase" x-text="content[lang].why_h"></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="glow-border bg-black/40 p-10 rounded-[40px]" data-aos="fade-up">
+                    <i class="fa-solid fa-medal text-4xl text-green-500 mb-6"></i>
+                    <h3 class="font-black mb-4 uppercase" x-text="content[lang].w1"></h3>
+                    <p class="text-white/60 text-sm" x-text="content[lang].d1"></p>
+                </div>
+                <div class="glow-border bg-black/40 p-10 rounded-[40px]" data-aos="fade-up" data-aos-delay="100">
+                    <i class="fa-solid fa-gem text-4xl text-green-500 mb-6"></i>
+                    <h3 class="font-black mb-4 uppercase" x-text="content[lang].w2"></h3>
+                    <p class="text-white/60 text-sm" x-text="content[lang].d2"></p>
+                </div>
+                <div class="glow-border bg-black/40 p-10 rounded-[40px]" data-aos="fade-up" data-aos-delay="200">
+                    <i class="fa-solid fa-shield-halved text-4xl text-green-500 mb-6"></i>
+                    <h3 class="font-black mb-4 uppercase" x-text="content[lang].w3"></h3>
+                    <p class="text-white/60 text-sm" x-text="content[lang].d3"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services -->
+    <section class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-black text-center mb-20 italic uppercase" x-text="content[lang].services_h"></h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <template x-for="s in [{img:'Оклейка защитными плёнками.jpg',k:'s1'},{img:'тонировка.jpg',k:'s3'},{img:'Оклейка глянцевых элементов салона.jpg',k:'s4'},{img:'Защита лобового стекла от сколов.jpg',k:'s5'}]">
+                    <div class="service-card group" @click="selectService(content[lang][s.k])" data-aos="fade-up">
+                        <img :src="s.img">
+                        <div class="service-overlay">
+                            <h3 class="text-2xl font-black italic" x-text="content[lang][s.k]"></h3>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shield Section -->
+    <section class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-black text-center mb-20 italic uppercase" x-text="content[lang].shield_h"></h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="glow-border bg-black/40 p-8 rounded-[50px] relative min-h-[400px] flex items-center justify-center">
+                    <div class="relative w-full max-w-[500px]">
+                        <img src="car.png" class="w-full h-auto relative z-10 opacity-40">
+                        <img src="car.png" class="car-highlight" :class="package === 1 ? 'active' : ''">
+                        <img src="car.png" class="car-highlight" :class="package === 3 ? 'active' : ''" style="clip-path: inset(0 65% 0 0);">
+                    </div>
+                </div>
+                <div class="space-y-6">
+                    <div @click="package = 1; selectService(content[lang].p1)" :class="package === 1 ? 'border-green-500 bg-green-500/10' : 'border-white/10'" class="border-2 p-8 rounded-3xl cursor-pointer transition">
+                        <h3 class="text-xl font-black uppercase italic" x-text="content[lang].p1"></h3>
+                    </div>
+                    <div @click="package = 3; selectService(content[lang].p3)" :class="package === 3 ? 'border-green-500 bg-green-500/10' : 'border-white/10'" class="border-2 p-8 rounded-3xl cursor-pointer transition">
+                        <h3 class="text-xl font-black uppercase italic mb-3" x-text="content[lang].p3"></h3>
+                        <p class="text-xs text-white/60 leading-relaxed" x-text="content[lang].risk_desc"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Works Section -->
+    <section class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-black text-center mb-20 italic uppercase" x-text="content[lang].works_h"></h2>
+            <div class="space-y-20">
+                <div class="glow-border bg-black/60 rounded-[60px] overflow-hidden grid grid-cols-1 lg:grid-cols-2" data-aos="fade-right">
+                    <img src="BMW-X5.jpeg" class="h-96 lg:h-full w-full object-cover">
+                    <div class="p-10 md:p-16">
+                        <h3 class="text-3xl font-black italic mb-6">BMW X5</h3>
+                        <p class="text-white/80 mb-8" x-text="content[lang].bmw_text"></p>
+                        <button @click="selectService('BMW X5 (Полная защита)')" class="bg-green-600 px-10 py-4 rounded-full text-xs font-bold uppercase transition" x-text="content[lang].more"></button>
+                    </div>
+                </div>
+                <div class="glow-border bg-black/60 rounded-[60px] overflow-hidden grid grid-cols-1 lg:grid-cols-2" data-aos="fade-left">
+                    <div class="p-10 md:p-16 order-2 lg:order-1 text-right">
+                        <h3 class="text-3xl font-black italic mb-6 uppercase">Mercedes G63</h3>
+                        <p class="text-white/80 mb-8" x-text="content[lang].g63_text"></p>
+                        <button @click="selectService('G63 AMG (Матовый полиуретан)')" class="bg-green-600 px-10 py-4 rounded-full text-xs font-bold uppercase transition" x-text="content[lang].more"></button>
+                    </div>
+                    <img src="Mercedes-Benz-G63.jpeg" class="h-96 lg:h-full w-full object-cover order-1 lg:order-2">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery -->
+    <section class="py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-black text-center mb-20 italic uppercase" x-text="content[lang].gallery_h"></h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <template x-for="img in ['911.jpg', 'escalade.jpg', 'patrol.jpg', 'denza.jpg', 'L9.jpg', 'voyah-taishan.jpg']">
+                    <div class="gallery-item glow-border" @click="modalImage = img">
+                        <img :src="img">
+                    </div>
+                </template>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking -->
+    <section id="booking" class="py-32 px-6">
+        <div class="max-w-4xl mx-auto booking-container glow-border p-10 md:p-16 rounded-[60px]" data-aos="fade-up">
+            <h2 class="text-3xl font-black text-center mb-12 italic uppercase" x-text="content[lang].book"></h2>
+            <form action="https://formspree.io/f/mojrwkey" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
+                <input type="text" name="brand" :placeholder="content[lang].f1" class="bg-black/60 border border-white/10 p-5 rounded-2xl outline-none" required>
+                <input type="text" name="year" :placeholder="content[lang].f2" class="bg-black/60 border border-white/10 p-5 rounded-2xl outline-none">
+                
+                <select name="service" x-model="selectedService" class="md:col-span-2 bg-green-500/10 border-2 border-green-500/50 p-5 rounded-2xl outline-none font-bold appearance-none">
+                    <option value="" disabled x-text="content[lang].f3"></option>
+                    <option :value="content[lang].s1" x-text="content[lang].s1"></option>
+                    <option :value="content[lang].p1" x-text="content[lang].p1"></option>
+                    <option :value="content[lang].p3" x-text="content[lang].p3"></option>
+                    <option :value="content[lang].s3" x-text="content[lang].s3"></option>
+                    <option :value="content[lang].s4" x-text="content[lang].s4"></option>
+                    <option :value="content[lang].s5" x-text="content[lang].s5"></option>
+                </select>
+
+                <input type="tel" name="phone" :placeholder="content[lang].f4" class="md:col-span-2 bg-black/60 border border-white/10 p-5 rounded-2xl outline-none" required>
+                <button type="submit" class="md:col-span-2 bg-green-600 py-6 rounded-full font-black uppercase text-xl hover:shadow-[0_0_30px_#22c55e] transition" x-text="content[lang].ok"></button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Bottom Info -->
+    <div class="py-20 px-6 text-center" data-aos="fade-up">
+        <h3 class="text-2xl font-black mb-8 italic uppercase" x-text="content[lang].find_us"></h3>
+        <div class="inline-flex flex-col md:flex-row items-center gap-6 bg-white/5 border border-white/10 p-8 rounded-[40px]">
+            <a href="https://www.google.com/maps/search/?api=1&query=PPF+CENTRE+TASHKENT+Махтумкули+79" target="_blank" class="flex items-center gap-3 hover:text-green-500 transition group">
+                <i class="fa-solid fa-location-dot text-green-500 text-2xl group-hover:scale-110 transition"></i>
+                <span class="text-sm font-bold uppercase" x-text="content[lang].addr"></span>
+            </a>
+            <div class="flex items-center gap-3">
+                <i class="fa-solid fa-phone text-green-500 text-2xl"></i>
+                <a href="tel:+998903563559" class="text-sm font-bold tracking-widest">+998 90 356 35 59</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="py-10 border-t border-white/5 text-center bg-black/50">
+        <p class="text-[10px] opacity-20 tracking-[1.5em] uppercase">PPF CENTRE TASHKENT 2026</p>
+    </footer>
+
+</body>
+</html>
